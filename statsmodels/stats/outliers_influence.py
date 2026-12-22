@@ -1081,6 +1081,32 @@ class OLSInfluence(_BaseInfluenceMixin):
 
         Uses original results, no nobs loop
 
+        Returns
+        -------
+        cooks_d : ndarray
+            The distance of each observation, a measure of how much the fitted
+            values change if that observation is left out. Larger values mean
+            more influence.
+        pvalues : ndarray
+            The upper tail probability of each distance in the F distribution
+            with ``k_vars`` and ``df_resid`` degrees of freedom.
+
+        Notes
+        -----
+        The distance is
+
+        .. math::
+
+            D_i = \\frac{r_i^2}{k} \\frac{h_{ii}}{1 - h_{ii}}
+
+        where :math:`r_i` is the studentized residual, :math:`h_{ii}` the
+        diagonal of the hat matrix and :math:`k` the number of parameters.
+
+        The p-values are not those of a formal test for outliers. The F
+        distribution is a reference scale: a p-value of 0.5 means that the
+        distance equals the median of that distribution. A small p-value
+        marks an observation with a large influence on the estimates.
+
         References
         ----------
         Eubank, R. L. (1999). Nonparametric regression and spline

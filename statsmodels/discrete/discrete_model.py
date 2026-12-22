@@ -470,6 +470,11 @@ class DiscreteModel(base.LikelihoodModel):
         -----
         Using 'l1_cvxopt_cp' requires the cvxopt module.
 
+        The function that is minimized is ``-loglike + sum(alpha * abs(params))``.
+        The log-likelihood is not divided by the number of observations ``nobs``,
+        unlike in ``GLM.fit_regularized``. To penalize as ``GLM`` does with a
+        given ``alpha``, pass ``alpha * nobs`` here.
+
         Extra parameters are not penalized if alpha is given as a scalar.
         An example is the shape parameter in NegativeBinomial `nb1` and `nb2`.
 

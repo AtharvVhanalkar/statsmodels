@@ -2913,3 +2913,24 @@ def test_options_numpy_int_scalar(name, int_type):
     assert_allclose(res.det_coef, expected.det_coef, rtol=1e-12)
     assert_allclose(res.llf, expected.llf, rtol=1e-12)
     assert_allclose(res.predict(steps=3), expected.predict(steps=3), rtol=1e-12)
+
+
+@pytest.mark.thread_unsafe(reason="uses matplotlib")
+@pytest.mark.matplotlib
+@pytest.mark.parametrize("orth", [False, True])
+@pytest.mark.parametrize("plot_stderr", [False, True])
+def test_irf_plot_cum_effects(orth, plot_stderr, close_figures):
+    rng = np.random.default_rng(12345)
+    endog = rng.standard_normal((200, 3)).cumsum(0)
+    irf = VECM(endog, k_ar_diff=1, coint_rank=1).fit().irf(5)
+
+    fig = irf.plot_cum_effects(orth=orth, plot_stderr=plot_stderr)
+
+    cum_effects = irf.orth_cum_effects if orth else irf.cum_effects
+    axes = np.asarray(fig.axes).reshape(3, 3)
+    for i in range(3):
+        for j in range(3):
+            # no horizontal line for a long-run effect, which a VECM lacks
+            lines = [line.get_ydata() for line in axes[i, j].lines]
+            assert_allclose(lines[0], cum_effects[:, i, j])
+            assert len(lines) == (4 if plot_stderr else 2)

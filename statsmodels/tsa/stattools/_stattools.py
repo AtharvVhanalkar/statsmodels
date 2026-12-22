@@ -2899,7 +2899,10 @@ def grangercausalitytests(x, maxlag, addconst=True):
            that says so.
     maxlag : int or sequence of int
         If an integer, computes the test for all lags up to maxlag. If a
-        sequence, computes the tests only for the lags in maxlag.
+        sequence, computes the tests only for the lags in maxlag. Each test with
+        ``m`` lags uses all of the lags 1 to ``m`` of both series. A sequence
+        selects which values of ``m`` are tested, not which lags are in the
+        model: ``[5]`` gives the result for 5 of ``maxlag=5``.
 
         .. versionchanged:: 0.16.0
 

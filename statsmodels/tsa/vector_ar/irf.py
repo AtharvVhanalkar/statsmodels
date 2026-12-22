@@ -113,6 +113,7 @@ class BaseIRAnalysis:
             self.orth_cum_effects = self.orth_irfs.cumsum(axis=0)
 
         # long-run effects may be infinite for VECMs.
+        self._vecm = vecm
         if not vecm:
             self.lr_effects = model.long_run_effects()
             if svar:
@@ -378,6 +379,9 @@ class BaseIRAnalysis:
         ``svar_cum_effects`` are plotted, with the structural long-run effects
         ``svar_lr_effects`` as horizontal lines.
 
+        VECM results have no long-run effects, which can be infinite, so no
+        horizontal lines are drawn for them.
+
         .. versionchanged:: 0.16.0
 
            For SVAR results, the structural responses are plotted, with the
@@ -464,7 +468,7 @@ class BaseIRAnalysis:
         if orth:
             title = "Cumulative responses (orthogonalized)"
             cum_effects = self.orth_cum_effects
-            lr_effects = self.orth_lr_effects
+            lr_effects = None if self._vecm else self.orth_lr_effects
         elif svar:
             title = "Cumulative responses (structural)"
             cum_effects = self.svar_cum_effects
@@ -472,7 +476,7 @@ class BaseIRAnalysis:
         else:
             title = "Cumulative responses"
             cum_effects = self.cum_effects
-            lr_effects = self.lr_effects
+            lr_effects = None if self._vecm else self.lr_effects
 
         if not plot_stderr:
             stderr = None
